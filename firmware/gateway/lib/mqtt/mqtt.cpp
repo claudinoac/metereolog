@@ -32,11 +32,7 @@ MQTT::MQTT(
     this->broker_addr = strdup(broker_addr);
     this->broker_port = broker_port;
     this->password = strdup(password);
-    if (this->client_id == NULL) {
-        this->client_id = (char *)("ESP32" + String(random((0xffff), HEX))).c_str();
-    } else {
-        this->client_id = strdup(client_id);
-    }
+    this->client_id = strdup(username);
     this->wifi_client->getClient()->setInsecure();
     this->client->setServer(this->broker_addr, this->broker_port);
     this->client->setCallback(this->handle_incoming_message);

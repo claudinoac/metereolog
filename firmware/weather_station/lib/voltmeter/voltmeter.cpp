@@ -6,7 +6,7 @@ Voltmeter::Voltmeter(gpio_num_t pin, float upper_resistance, float lower_resista
     this->pin = pin;
     this->lower_resistance = lower_resistance;
     this->upper_resistance = upper_resistance;
-    gpio_pad_select_gpio(pin);
+    esp_rom_gpio_pad_select_gpio(pin);
     gpio_set_direction(pin, GPIO_MODE_INPUT);
     analogReadResolution(this->adc_resolution);
     analogSetPinAttenuation(pin, ADC_11db);

@@ -13,7 +13,7 @@ class Anemometer {
     public:
         Anemometer(gpio_num_t pin);
         AnemometerInfo read();
-        void IRAM_ATTR handleInterrupt();
+        void handleInterrupt();
         static Anemometer *getInstance();
         
     private:

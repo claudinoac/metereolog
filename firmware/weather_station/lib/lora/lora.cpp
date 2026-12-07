@@ -82,7 +82,7 @@ String LoRa::get_packet() {
 }
 
 bool LoRa::send_message(String message) {
-    Serial.print(F("Enviando pacote ")); Serial.println(message);
+    Serial.print("\n\nEnviando pacote "); Serial.println(message);
     int state = this->radio->transmit(message); 
     if (state == RADIOLIB_ERR_NONE) {
         // this->radio->sleep();

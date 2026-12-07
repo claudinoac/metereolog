@@ -17,6 +17,7 @@
  * =====================================================================================
  */
 #include "ina219.hpp"
+#include <stdexcept>
 
 INA219::INA219(TwoWire *i2c_channel) {
     this->sensor = new Adafruit_INA219();
@@ -32,7 +33,20 @@ INA219::INA219(TwoWire *i2c_channel) {
         }
     }
     this->sensor->setCalibration_16V_400mA();
-    Serial.println("INA219 initialized successfully!");
+
+    // Enables 128-bit sampling
+    // uint16_t config = INA219_CONFIG_BVOLTAGERANGE_32V |
+    //                 INA219_CONFIG_GAIN_8_320MV |
+    //                 INA219_CONFIG_BADCRES_12BIT_128S_69MS |
+    //                 INA219_CONFIG_SADCRES_12BIT_128S_69MS |
+    //                 INA219_CONFIG_MODE_SANDBVOLT_CONTINUOUS;
+
+    // i2c_channel->beginTransmission(INA219_ADDRESS); // Defaults to 0x40
+    // i2c_channel->write(INA219_REG_CONFIG);          // 0x00
+    // i2c_channel->write((config >> 8) & 0xFF);
+    // i2c_channel->write(config & 0xFF);
+    // i2c_channel->endTransmission();
+    // Serial.println("INA219 initialized successfully!");
 
 }
 

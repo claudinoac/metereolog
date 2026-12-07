@@ -6,10 +6,11 @@
 #include <Wire.h>
 #include "time.h"
 #include "RTClib.h"
+#include "wifi.hpp"
 
 class RTC {
     public:
-        RTC(TwoWire *i2c_channel);
+        RTC(TwoWire *i2c_channel, Wifi *wifi);
         String get_time_formatted();
         time_t get_time();
     private:

@@ -1,9 +1,9 @@
 #include "anemoscope.hpp"
-#include "driver/adc.h"
+#include "esp_adc/adc_oneshot.h"
 
 Anemoscope::Anemoscope(gpio_num_t pin) : pin(pin), lastVoltage(0.0) {
     analogSetPinAttenuation(pin, ADC_6db);
-    gpio_pad_select_gpio(pin);
+    esp_rom_gpio_pad_select_gpio(pin);
     gpio_set_direction(pin, GPIO_MODE_INPUT);
 }
 

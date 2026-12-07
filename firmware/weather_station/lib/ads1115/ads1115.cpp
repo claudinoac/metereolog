@@ -1,4 +1,6 @@
 #include "ads1115.hpp"
+#include <stdexcept>
+
 
 ADS1115::ADS1115(TwoWire *i2c_channel, adsGain_t gain) {
     this->sensor = new Adafruit_ADS1115();
@@ -15,8 +17,8 @@ ADS1115::ADS1115(TwoWire *i2c_channel, adsGain_t gain) {
 
 
 float ADS1115::read_channel(int channel) {
-    Serial.print("Reading adc channel ");
+    // Serial.print("Reading adc channel ");
     int16_t adc_raw_result = this->sensor->readADC_SingleEnded(channel);
-    Serial.println(adc_raw_result);
+    // Serial.println(adc_raw_result);
     return this->sensor->computeVolts(adc_raw_result);
 };

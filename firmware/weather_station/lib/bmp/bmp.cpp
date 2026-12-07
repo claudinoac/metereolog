@@ -17,6 +17,7 @@
  * =====================================================================================
  */
 #include "bmp.hpp"
+#include <stdexcept>
 
 BMPSensor::BMPSensor(TwoWire *i2c_channel, float sea_level_hpa) {
     this->bmp = new Adafruit_BMP280(i2c_channel);

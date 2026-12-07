@@ -15,7 +15,7 @@ Anemometer::Anemometer(gpio_num_t pin)
     anemometer_ptr = this; // Turn this class into a singleton
     
     pinMode(pin, INPUT_PULLUP);
-    gpio_pad_select_gpio(pin);
+    esp_rom_gpio_pad_select_gpio(pin);
     gpio_set_direction(pin, GPIO_MODE_INPUT);
     gpio_set_pull_mode(pin, GPIO_PULLUP_ONLY);
     attachInterrupt(digitalPinToInterrupt(pin), isrHandler, FALLING);
@@ -26,7 +26,7 @@ Anemometer *Anemometer::getInstance() {
 }
 
 // interrupt handler to count pulses
-void IRAM_ATTR Anemometer::handleInterrupt() {
+void Anemometer::handleInterrupt() {
     pulseCount++;
 }
 

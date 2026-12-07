@@ -62,5 +62,12 @@ PluviometerInfo Pluviometer::read() {
     info.collected_rain_mm = info.reed_count * this->resolution_mm_per_pulse;
     info.collected_volume_ml = info.collected_rain_mm * (M_PI * this->diameter_mm * this->diameter_mm / 4.0) / 1000.0;
 
+    Serial.print("\n Pluviometer -> Count: ");
+    Serial.print(info.reed_count);
+    Serial.print(", Rain: ");
+    Serial.print(info.collected_rain_mm);
+    Serial.print(", Volume: ");
+    Serial.println(info.collected_volume_ml);
+
     return info;
 }

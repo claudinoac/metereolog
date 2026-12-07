@@ -12,6 +12,8 @@
 #include "time.h"
 #include "RTClib.h"
 #include <ArduinoJson.h>
+#include "soc/soc.h"
+#include "soc/rtc_cntl_reg.h"
 
 /* ============ WIFI CONFIGS ===================*/ 
 const char* ssid = ENV_WIFI_SSID;
@@ -85,7 +87,7 @@ const char *bmp_alt_id = ENV_BMP_ALT_ID;
 const char *bmp_press_id = ENV_BMP_PRESS_ID;
 const char *voltmeter_id = ENV_VOLTMETER_ID;
 const char *amperimeter_id = ENV_AMPERIMETER_ID;
-// const char *power_id = ENV_POWER_ID;
+const char *power_id = ENV_POWER_ID;
 const char *rssi_id = ENV_RSSI_ID;
 const char *snr_id = ENV_SNR_ID;
 
@@ -113,13 +115,13 @@ typedef struct __attribute__((packed)) {
     float bmp_press;
     float voltage;
     float current;
-    // float power;
+    float power;
 } Packet;
 
 void deserialize_packet(String raw_packet, Packet* p) {
     sscanf(
         raw_packet.c_str(),
-        "%32s|%lu|%2[^|]|%f|%f|%f|%f|%f|%f|%f|%f|%f|%f",
+        "%32s|%lu|%2[^|]|%f|%f|%f|%f|%f|%f|%f|%f|%f|%f|%f",
         p->device_id,
         &p->timestamp,
         p->wind_dir,
@@ -131,8 +133,8 @@ void deserialize_packet(String raw_packet, Packet* p) {
         &p->bmp_alt,
         &p->bmp_press,
         &p->voltage,
-        &p->current
-       //  &p->power
+        &p->current,
+        &p->power
     );
 }
 
@@ -151,7 +153,7 @@ void pretty_print_packet(const Packet* p, String snr, String rssi) {
   Serial.print("    bmp_press = ");   Serial.print(p->bmp_press);  Serial.println(",");
   Serial.print("    voltage = ");     Serial.print(p->voltage);    Serial.println(",");
   Serial.print("    current = ");     Serial.print(p->current);    Serial.println(",");
-  // Serial.print("    power = ");     Serial.print(p->power);    Serial.println(",");
+  Serial.print("    power = ");     Serial.print(p->power);    Serial.println(",");
   Serial.print("    snr = ");    Serial.print(snr);   Serial.println(",");
   Serial.print("    rssi = ");    Serial.print(rssi);   Serial.println(",");
   Serial.println("}");
@@ -192,6 +194,7 @@ void pretty_print_packet(const Packet* p, String snr, String rssi) {
 // }
 
 void setup() {
+    WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
     Serial.begin(115200);
     // setup_display();
     // display->display_message("UFSC Metereolog Gateway v1!\nInitializing...");
@@ -257,9 +260,9 @@ void build_json(Packet *packet, String snr, String rssi) {
     amperimeter_data["value"] = packet->current;
     amperimeter_data["timestamp"] = packet->timestamp;
 
-    // JsonObject power_data = doc[power_id].to<JsonObject>();
-    // power_data["value"] = packet->power;
-    // power_data["timestamp"] = packet->timestamp;
+    JsonObject power_data = doc[power_id].to<JsonObject>();
+    power_data["value"] = packet->power;
+    power_data["timestamp"] = packet->timestamp;
 
     JsonObject snr_data = doc[snr_id].to<JsonObject>();
     snr_data["value"] = snr;

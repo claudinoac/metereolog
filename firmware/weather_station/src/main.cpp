@@ -12,6 +12,8 @@
 #include <spi.h>
 #include <SD.h>
 #include <esp_system.h>
+#include "soc/soc.h"
+#include "soc/rtc_cntl_reg.h"
 
 #include "main.html.hpp"
 #include "dht_sensor.hpp"
@@ -54,8 +56,7 @@ unsigned long epochTime;
 #define DIO1_LORA  (gpio_num_t)   14
 #define RESET_LORA (gpio_num_t)   12
 #define BUSY_LORA  (gpio_num_t)   13
-// #define BAND          915.6
-#define BAND          917
+#define BAND          915.6
 #define BANDWIDTH     62.5
 #define SPREADING_FACTOR 10
 #define CODING_RATE   4/5
@@ -78,8 +79,8 @@ OLED *display;
 
 /*  ==============  I2C Config ================o */
 
-#define I2C_SDA (gpio_num_t) 7
-#define I2C_SCL (gpio_num_t) 6
+#define I2C_SDA (gpio_num_t) 41
+#define I2C_SCL (gpio_num_t) 42
 
 TwoWire *i2c_channel = new TwoWire(1);
 
@@ -93,15 +94,11 @@ TwoWire *i2c_channel = new TwoWire(1);
 SPIClass *sd_spi = nullptr; 
 
 /* ============ SENSOR CONFIGS ===================*/ 
-#define ANEMOSCOPE_PIN (gpio_num_t) 2
-#define ANEMOMETER_PIN (gpio_num_t) 5
-#define DHT_PIN (gpio_num_t) 34
+#define ANEMOSCOPE_PIN (gpio_num_t) 4
+#define ANEMOMETER_PIN (gpio_num_t) 2
+#define DHT_PIN (gpio_num_t) 38
 #define PLUVIOMETER_PIN (gpio_num_t) 35
 #define SEA_LEVEL_HPA (1013.25)
-#define VOLTMETER_PIN (gpio_num_t) 3
-#define AMPERIMETER_PIN (gpio_num_t) 4
-#define VOLTMETER_UP_RES 200000
-#define VOLTMETER_LOW_RES 51000
 #define AMPERIMETER_UP_RES 1000
 #define AMPERIMETER_LOW_RES 2000
 
@@ -228,7 +225,7 @@ void onOTAProgress(size_t current, size_t final) {
 }
 
 void setup_i2c() {
-    // pinMode(I2C_SCL, OUTPUT);
+    pinMode(I2C_SCL, OUTPUT);
     // for (int i = 0; i < 8; i++) {
     //     digitalWrite(I2C_SCL, HIGH);
     //     delayMicroseconds(3);
@@ -249,78 +246,15 @@ void setup_sensors() {
     anemometer = new Anemometer(ANEMOMETER_PIN);
     pluviometer = new Pluviometer(PLUVIOMETER_PIN);
     bmp_sensor = new BMPSensor(i2c_channel, SEA_LEVEL_HPA);
-    // voltmeter = new Voltmeter(VOLTMETER_PIN, VOLTMETER_UP_RES, VOLTMETER_LOW_RES);
-    // amperimeter = new Amperimeter(AMPERIMETER_PIN, AMPERIMETER_UP_RES, AMPERIMETER_LOW_RES);
     power_sensor = new INA219(i2c_channel);
     adc_sensor = new ADS1115(i2c_channel);
 }
 
 void setup_rtc() {
-    rtc = new RTC(i2c_channel);
+    rtc = new RTC(i2c_channel, wifi_client);
+    wifi_client->disable();
 }
 
-// void diagnoseSdFailure() {
-//     Serial.println("\n--- SD Diagnostics ---");
-// 
-//     // 1. Check if SPI bus responds at all (pull CS low, send dummy byte, check MISO)
-//     sd_spi->begin(SD_SCLK, SD_MISO, SD_MOSI, SD_CS);
-//     pinMode(SD_CS, OUTPUT);
-//     digitalWrite(SD_CS, HIGH);
-//     delay(100);
-// 
-//     // Send 10 dummy bytes with CS high (required SD init sequence)
-//     for (int i = 0; i < 10; i++) {
-//         sd_spi->transfer(0xFF);
-//     }
-// 
-//     digitalWrite(SD_CS, LOW);
-//     delay(10);
-//     uint8_t response = sd_spi->transfer(0xFF);
-//     digitalWrite(SD_CS, HIGH);
-// 
-//     Serial.printf("SPI dummy byte response: 0x%02X (0xFF = line idle/ok, 0x00 = MISO stuck low)\n", response);
-// 
-//     // 2. Try SD init at very low speed (400 kHz is SD spec for init)
-//     Serial.println("\nTrying SD.begin() at 400kHz...");
-//     if (SD.begin(SD_CS, *sd_spi, 400000)) {
-//         Serial.println("SUCCESS at 400kHz — your clock speed was too high");
-//         return;
-//     }
-// 
-//     // 3. Try with FSPI instead
-//     Serial.println("Failed. Trying FSPI bus...");
-//     SPIClass spi2 = SPIClass(FSPI);
-//     spi2.begin(SD_SCLK, SD_MISO, SD_MOSI, SD_CS);
-//     if (SD.begin(SD_CS, spi2, 400000)) {
-//         Serial.println("SUCCESS with FSPI — use SPIClass(FSPI) in your code");
-//         return;
-//     }
-// 
-//     // 4. Check card type after a failed begin
-//     Serial.println("Failed both buses. Checking card type...");
-//     uint8_t cardType = SD.cardType();
-//     if (cardType == CARD_NONE) {
-//         Serial.println("Card type: NONE — card not detected at all");
-//         Serial.println("  -> Check wiring, CS pin, and 3.3V power");
-//     } else if (cardType == CARD_UNKNOWN) {
-//         Serial.println("Card type: UNKNOWN — card detected but not recognized");
-//         Serial.println("  -> Try reformatting card as FAT32");
-//     } else {
-//         Serial.printf("Card type: %d — card found but mount still failed\n", cardType);
-//         Serial.println("  -> Filesystem may be corrupted, try reformatting");
-//     }
-// 
-//     // 5. MISO pin state check
-//     pinMode(SD_MISO, INPUT);
-//     int misoState = digitalRead(SD_MISO);
-//     Serial.printf("\nMISO pin state (idle): %s\n", misoState ? "HIGH (ok)" : "LOW (stuck — bad wiring or short)");
-// 
-//     // 6. CS pin state check  
-//     pinMode(SD_CS, INPUT_PULLUP);
-//     delay(10);
-//     int csState = digitalRead(SD_CS);
-//     Serial.printf("CS pin state: %s\n", csState ? "HIGH (ok)" : "LOW (stuck — check for short)");
-// }
 
 void setup_sdcard() {
     sd_spi = new SPIClass(HSPI);
@@ -360,7 +294,7 @@ bool write_line(String filename, String line) {
 
 void setup_network() {
     lora = new LoRa(NSS_LORA, DIO1_LORA, RESET_LORA, BUSY_LORA, BAND, BANDWIDTH, SPREADING_FACTOR, CODING_RATE, LORA_POWER, Receptor);
-    wifi_client = new Wifi((char *)ssid, (char *)password, (char *)ap_ssid, (char *)ap_pwd);
+    wifi_client = new Wifi((char *)ssid, (char *)password/*, (char *)ap_ssid, (char *)ap_pwd*/);
     lora->begin();
 }
 
@@ -449,7 +383,7 @@ void data_loop(void *pvParameters) {
         if (xSemaphoreTake(global_lock, portMAX_DELAY) == pdTRUE) {
             read_sensors();
             raw_packet = serialize_packet(current_packet);
-            pretty_print_packet(current_packet);
+            // pretty_print_packet(current_packet);
             xSemaphoreGive(global_lock);
         }
         if (!raw_packet.isEmpty()) {
@@ -479,11 +413,12 @@ void setup(){
         setup_rtc();
         setup_sensors();
     } catch (const std::runtime_error& error) {
+        display->display_message(error.what());
         esp_restart();
     }
     // setup_sdcard();
-    pinMode(PRG_PIN, INPUT_PULLUP);
-    attachInterrupt(digitalPinToInterrupt(PRG_PIN), run_display, FALLING);
+    // pinMode(PRG_PIN, INPUT_PULLUP);
+    // attachInterrupt(digitalPinToInterrupt(PRG_PIN), run_display, FALLING);
     // setup_webserver();
     display->display_message("Configured!");
     // timer = timerBegin(0, 80, true);
@@ -512,21 +447,16 @@ void loop() {
     // } else {
         if (xSemaphoreTake(global_lock, portMAX_DELAY) == pdTRUE) {
             if (current_packet != NULL) {
-
                 float adc_voltage = adc_sensor->read_channel(0);
-                Serial.print("ADC READ: ");
-                Serial.println(adc_voltage);
                 display->display_message(
                     "Time: " + rtc->get_time_formatted()
-                    + "\nTemp: " + String(current_packet->bmp_temp) + " " + String(current_packet->dht_temp)
-                    + "\nHum: " + String(current_packet->dht_hum)
+                    + "\nT: " + String(current_packet->bmp_temp) + " " + String(current_packet->dht_temp)
+                    + "\nH: " + String(current_packet->dht_hum)
                     + " P: " + String(current_packet->bmp_press)
                     + "\nV: " + String(current_packet->voltage)
                     + " A: " + String(current_packet->current)
-                    + "\n Pw:" + String(current_packet->power) + "AD:" + String(adc_voltage)
+                    + "\nAD:" + String(adc_voltage, 4) + " D: " + current_packet->wind_dir + " S:" + current_packet->wind_speed
                     + "\nAlt: " + String(current_packet->bmp_alt) + " m"
-                    + " Dir: " + current_packet->wind_dir
-                    + "\n Wind Speed: : " + current_packet->wind_speed
                 );
                 // timerAlarmWrite(timer, 5000000, true);
                 // timerAlarmEnable(timer);

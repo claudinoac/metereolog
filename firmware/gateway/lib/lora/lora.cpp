@@ -53,6 +53,7 @@ bool LoRa::begin() {
     if (state == RADIOLIB_ERR_NONE) {
         if (mode == Receptor) {
             Serial.println("LoRa configured as a receptor...");
+            // this->radio->setDio0Action(on_receive);
             this->radio->setPacketReceivedAction(on_receive); 
             this->radio->startReceive();
             // this->data_queue = xQueueCreate(10, 255*sizeof(char));

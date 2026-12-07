@@ -32,6 +32,8 @@ class Wifi {
         Wifi(char *ssid, char *password);
         Wifi(char *ssid, char* password, char *ap_ssid, char *ap_pwd);
         WiFiClientSecure *getClient();
+        bool status; // true for connected, false for not connected
+        bool disable();
 };
 
 #endif

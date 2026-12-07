@@ -22,7 +22,7 @@
 
 DHTSensor::DHTSensor(gpio_num_t port, DHTModel_t model) {
     this->sensor = new DHT((uint8_t)port, model);
-    gpio_pad_select_gpio(port);
+    esp_rom_gpio_pad_select_gpio(port);
     gpio_set_direction(port, GPIO_MODE_INPUT);
     this->sensor->begin();
 }

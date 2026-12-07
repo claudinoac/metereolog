@@ -18,7 +18,7 @@
  */
 #include "rtc.hpp"
 
-RTC::RTC(TwoWire *i2c_channel) {
+RTC::RTC(TwoWire *i2c_channel, Wifi* wifi) {
     this->i2c_channel = i2c_channel;
     this->rtc_clock = new RTC_DS1307();
     int countdown = 10;
@@ -32,7 +32,7 @@ RTC::RTC(TwoWire *i2c_channel) {
     }
     DateTime current_time = this->rtc_clock->now();
     time_t timestamp;
-    if (!this->rtc_clock->isrunning() || !current_time.isValid() || current_time.year() < 2026) {
+    if (wifi->status) {
         Serial.println("Configuring RTC...");
         time_t ntp_timestamp = this->get_ntp_time();
         if (ntp_timestamp > 0) {
