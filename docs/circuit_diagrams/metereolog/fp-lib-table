@@ -2,4 +2,6 @@
 	(version 7)
 	(lib (name "heltec_wifi_lora") (type "KiCad") (uri "/Users/claudinoac/Downloads/WIFI_KIT_32__V3_ (1)") (options "") (descr ""))
 	(lib (name "logical_converter") (type "KiCad") (uri "${KIPRJMOD}/logical_converter.pretty") (options "") (descr ""))
+	(lib (name "metereolog-lib") (type "KiCad") (uri "${KIPRJMOD}/metereolog-lib.pretty") (options "") (descr ""))
+	(lib (name "bmp280") (type "KiCad") (uri "${KIPRJMOD}/metereolog-lib.pretty/bmp280.pretty") (options "") (descr ""))
 )

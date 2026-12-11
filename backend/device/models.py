@@ -1,5 +1,7 @@
-from django.db import models
 from uuid import uuid4
+
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
 
 from iam.models import Organization
 
@@ -14,9 +16,26 @@ class Device(models.Model):
     is_active = models.BooleanField(default=True)
     mqtt_user = models.CharField(max_length=64)
     mqtt_password = models.CharField(max_length=64)
+    latitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        validators=[MinValueValidator(-90.0), MaxValueValidator(90.0)],
+        default=0,
+    )
+    # Longitude ranges from -180 to 180 degrees
+    longitude = models.DecimalField(
+        max_digits=10,
+        decimal_places=6,
+        validators=[MinValueValidator(-180.0), MaxValueValidator(180.0)],
+        default=0,
+    )
 
     def __str__(self):
         return f"{self.name} <{self.organization.identifier.hex}.{self.identifier.hex}>"
+
+    @property
+    def location(self):
+        return [self.latitude, self.longitude]
 
     @property
     def mqtt_topic(self):

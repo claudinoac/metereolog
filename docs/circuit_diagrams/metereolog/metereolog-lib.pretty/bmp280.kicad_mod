@@ -1,0 +1,151 @@
+(footprint "bmp280"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Through hole straight socket strip, 1x06, 2.54mm pitch, single row (from Kicad 4.0.7), script generated")
+	(tags "Through hole socket strip THT 1x06 2.54mm single row")
+	(property "Reference" "J3"
+		(at 4.62 12.39 180)
+		(layer "F.Fab")
+		(uuid "204e9ad4-ed6e-408d-b122-1f2dcf89636b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "BMP-280"
+		(at 0.24 6.64 270)
+		(layer "F.SilkS")
+		(uuid "cf7fd967-2818-4b3a-aa18-1bcfe9ab265d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "25bca395-03e8-4848-80e2-f6ed7b83649d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" "Generic connector, single row, 01x06, script generated"
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "6b5abaed-72b1-444f-9c14-0affb5ef1fe1")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "KiLib_Generator" "connector/pin_header_socket"
+		(at 0 0 180)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "55a47d51-a8c8-4abe-8aa4-eab0a0af3d34")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property ki_fp_filters "Connector*:*_1x??_*")
+	(sheetname "/")
+	(sheetfile "metereolog.kicad_sch")
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start 10.53 -0.87)
+		(end -0.87 13.53)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "accf1885-64e5-4958-b6cf-7bd2a6167333")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 6.53 6.35 270)
+		(layer "F.Fab")
+		(uuid "b95047bf-b4df-4baf-b329-f3375447d929")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 9.66 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "1e50d3ab-8490-478f-acff-33bc1a19377b")
+	)
+	(pad "2" thru_hole circle
+		(at 9.66 2.54)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "0fa63766-20aa-4aac-827b-a8f633dd2ba1")
+	)
+	(pad "3" thru_hole circle
+		(at 9.66 5.08)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "269c0e9a-0e62-42dd-92fb-12ec4a9983bb")
+	)
+	(pad "4" thru_hole circle
+		(at 9.66 7.62)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "1b5bae41-560e-4f79-89a5-553f47a737a1")
+	)
+	(pad "5" thru_hole circle
+		(at 9.66 10.16)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "bccc1b79-ad1b-4f19-8917-069c90d8d0a7")
+	)
+	(pad "6" thru_hole circle
+		(at 9.66 12.7)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "342aaed4-3367-40d8-accb-68536a5fcfb1")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x06_P2.54mm_Vertical.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

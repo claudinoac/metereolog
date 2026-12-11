@@ -1,12 +1,13 @@
-from kombu import Connection, Consumer, Queue, Exchange
-from django.conf import settings
 import logging
 import socket
-from json import loads as json_loads, dumps as json_dumps, JSONDecodeError
-from sensor.handlers import SensorReadingHandler
+from json import JSONDecodeError
+from json import loads as json_loads
 from pprint import PrettyPrinter
-from django.db import connection
 
+from django.conf import settings
+from kombu import Connection, Consumer, Exchange, Queue
+
+from sensor.handlers import SensorReadingHandler
 
 logger = logging.getLogger(__name__)
 pp = PrettyPrinter()
@@ -17,7 +18,7 @@ class MessageHubListener:
     consumer = None
 
     def __init__(self):
-        self.queue = Queue('sensors', Exchange('mqtt.*.*', type='topic'), routing_key="mqtt.*.*")
+        self.queue = Queue('sensors', Exchange('amq.topic', type='topic'), routing_key="mqtt.#")
         self.reading_handler = SensorReadingHandler()
 
     def run(self):

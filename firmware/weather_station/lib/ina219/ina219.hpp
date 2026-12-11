@@ -16,6 +16,7 @@ class INA219 {
     public:
         INA219(TwoWire *i2c_channel);
         PowerInfo read();
+        float offset = 0.51;
     private:
         Adafruit_INA219 *sensor; 
 };

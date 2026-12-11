@@ -1,4 +1,5 @@
 from rest_framework import serializers
+
 from device.models import Device
 
 
@@ -37,6 +38,7 @@ class DeviceSerializer(DeviceReadSerializer):
             "organization",
             "is_active",
             "sensors",
+            "location",
         ]
 
     def get_sensors(self, instance):

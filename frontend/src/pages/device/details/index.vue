@@ -71,6 +71,7 @@ export default defineComponent({
         'localhost': 'mqtt://localhost:1883',
         'app.metereolog.site': 'mqtt://mqtt.metereolog.site:1883',
         'app.staging.metereolog.site': 'mqtt://mqtt.staging.metereolog.site:1883',
+        'app.metereolog.aru.ufsc.br': 'mqtts://mqtt.metereolog.aru.ufsc.br:1883'
       }
     };
   },

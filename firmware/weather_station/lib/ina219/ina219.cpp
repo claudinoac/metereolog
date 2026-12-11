@@ -35,23 +35,25 @@ INA219::INA219(TwoWire *i2c_channel) {
     this->sensor->setCalibration_16V_400mA();
 
     // Enables 128-bit sampling
-    // uint16_t config = INA219_CONFIG_BVOLTAGERANGE_32V |
-    //                 INA219_CONFIG_GAIN_8_320MV |
-    //                 INA219_CONFIG_BADCRES_12BIT_128S_69MS |
-    //                 INA219_CONFIG_SADCRES_12BIT_128S_69MS |
-    //                 INA219_CONFIG_MODE_SANDBVOLT_CONTINUOUS;
+    uint16_t config = INA219_CONFIG_BVOLTAGERANGE_16V |        // Changed from 32V
+                      INA219_CONFIG_GAIN_1_40MV |              // Changed from GAIN_8_320MV
+                      INA219_CONFIG_BADCRES_12BIT_128S_69MS |
+                      INA219_CONFIG_SADCRES_12BIT_128S_69MS |
+                      INA219_CONFIG_MODE_SANDBVOLT_CONTINUOUS;
 
-    // i2c_channel->beginTransmission(INA219_ADDRESS); // Defaults to 0x40
-    // i2c_channel->write(INA219_REG_CONFIG);          // 0x00
-    // i2c_channel->write((config >> 8) & 0xFF);
-    // i2c_channel->write(config & 0xFF);
-    // i2c_channel->endTransmission();
-    // Serial.println("INA219 initialized successfully!");
+    i2c_channel->beginTransmission(0x40); // Ensure this matches your sensor's address if not 0x40
+    i2c_channel->write(INA219_REG_CONFIG);          // 0x00
+    i2c_channel->write((config >> 8) & 0xFF);
+    i2c_channel->write(config & 0xFF);
+    i2c_channel->endTransmission();
+    Serial.println("INA219 initialized successfully!");
 
 }
 
 PowerInfo INA219::read() {
-    float voltage = this->sensor->getBusVoltage_V();
+    delay(150);
+    float shuntVoltage_mV = this->sensor->getShuntVoltage_mV();
+    float voltage = this->sensor->getBusVoltage_V() + (this->sensor->getShuntVoltage_mV() * 0.001) + this->offset;
     float current = this->sensor->getCurrent_mA();
     float power = voltage * current;
 

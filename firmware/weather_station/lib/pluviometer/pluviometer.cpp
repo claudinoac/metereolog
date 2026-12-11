@@ -56,7 +56,6 @@ PluviometerInfo Pluviometer::read() {
         this->reed_count = 0;
         this->last_reed = millis();
     } */
-    this->reed_count = 0; // reset the reed count after reading
     portEXIT_CRITICAL(&pluviometer_mutex);
 
     info.collected_rain_mm = info.reed_count * this->resolution_mm_per_pulse;
@@ -70,4 +69,10 @@ PluviometerInfo Pluviometer::read() {
     Serial.println(info.collected_volume_ml);
 
     return info;
+}
+
+void Pluviometer::reset_counter() {
+    portENTER_CRITICAL_ISR(&pluviometer_mutex);
+    this->reed_count = 0; // reset the reed count after reading
+    portEXIT_CRITICAL(&pluviometer_mutex);
 }

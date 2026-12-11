@@ -19,7 +19,7 @@
 #include "dht_sensor.hpp"
 #include "wifi.hpp"
 #include "anemoscope.hpp"
-#include "anemometer.hpp"
+// #include "anemometer.hpp"
 #include "pluviometer.hpp"
 #include "bmp.hpp"
 #include "voltmeter.hpp"
@@ -35,6 +35,9 @@
 #define TIME_TO_SLEEP  5
 #define TX_CYCLES 5
 #define PRG_PIN 0
+
+unsigned long lastSent = 0;
+
 
 /* ============ WIFI CONFIGS ===================*/ 
 const char* ap_ssid = ENV_WIFI_AP_SSID;
@@ -86,10 +89,10 @@ TwoWire *i2c_channel = new TwoWire(1);
 
 /* ============ SDCARD CONFIGS ===================*/ 
 
-#define SD_SCLK 48 // SCK
-#define SD_MISO 26 // MISO
-#define SD_MOSI 47 // MOSI
-#define SD_CS 33 // CS
+#define SD_SCLK 47 // 48 // SCK
+#define SD_MISO 33// 26 // MISO
+#define SD_MOSI 48 // 47 // MOSI
+#define SD_CS 26 // 33 // CS
 
 SPIClass *sd_spi = nullptr; 
 
@@ -117,8 +120,8 @@ const char *amperimeter_id = ENV_AMPERIMETER_ID;
 DHTSensor *dht_sensor;
 DHTInfo dht_reading;
 
-Anemometer *anemometer;
-AnemometerInfo anemometer_reading;
+// Anemometer *anemometer;
+// AnemometerInfo anemometer_reading;
 
 Anemoscope *anemoscope;
 WindDirectionInfo wind_direction_reading;
@@ -243,7 +246,7 @@ void setup_i2c() {
 void setup_sensors() {
     dht_sensor = new DHTSensor(DHT_PIN, DHT_MODEL_DHT22);
     anemoscope = new Anemoscope(ANEMOSCOPE_PIN);
-    anemometer = new Anemometer(ANEMOMETER_PIN);
+    // anemometer = new Anemometer(ANEMOMETER_PIN);
     pluviometer = new Pluviometer(PLUVIOMETER_PIN);
     bmp_sensor = new BMPSensor(i2c_channel, SEA_LEVEL_HPA);
     power_sensor = new INA219(i2c_channel);
@@ -345,27 +348,40 @@ void loop_webserver() {
 }
 
 void read_sensors() {
-    current_packet = (Packet *)malloc(sizeof(Packet));
     time_t current_time = rtc->get_time();
+    dht_reading = dht_sensor->read();
+    wind_direction_reading = anemoscope->read();
+    bmp_reading = bmp_sensor->read();
+    pluviometer_reading = pluviometer->read();
+    power_info = power_sensor->read();
+    // anemometer_reading = anemometer->read();
+    
+    if (current_packet == NULL) {
+        current_packet = (Packet *)malloc(sizeof(Packet));
+        current_packet->wind_speed = 0; // anemometer_reading.wind_speed;
+        strcpy(current_packet->wind_dir, wind_direction_reading.direction);
+        current_packet->dht_temp = (dht_reading.temperature);
+        current_packet->dht_hum = dht_reading.humidity; 
+        current_packet->rain_gauge = pluviometer_reading.collected_rain_mm;
+        current_packet->bmp_temp = bmp_reading.temperature;
+        current_packet->bmp_alt = bmp_reading.altitude;
+        current_packet->bmp_press = bmp_reading.pressure;
+        current_packet->voltage = power_info.voltage;
+        current_packet->current = power_info.current;
+        current_packet->power = power_info.power;
+    } else {
+        current_packet->dht_temp = (current_packet->dht_temp + dht_reading.temperature) / 2;
+        current_packet->dht_hum = (current_packet->dht_hum + dht_reading.humidity) / 2; 
+        current_packet->bmp_temp = (current_packet->bmp_temp + bmp_reading.temperature) / 2;
+        current_packet->bmp_alt = (current_packet->bmp_alt + bmp_reading.altitude) / 2;
+        current_packet->bmp_press = (current_packet->bmp_press + bmp_reading.pressure) / 2;
+        current_packet->voltage = (current_packet->voltage + power_info.voltage) / 2;
+        current_packet->current = (current_packet->current + power_info.current) / 2;
+        current_packet->power = (current_packet->power + power_info.power) / 2;
+    }
+    current_packet->rain_gauge = pluviometer_reading.collected_rain_mm;
     current_packet->timestamp = current_time;
     strcpy(current_packet->device_id, device_id);
-    dht_reading = dht_sensor->read();
-    current_packet->dht_temp = dht_reading.temperature;
-    current_packet->dht_hum = dht_reading.humidity; 
-    wind_direction_reading = anemoscope->read();
-    strcpy(current_packet->wind_dir, wind_direction_reading.direction);
-    anemometer_reading = anemometer->read();
-    current_packet->wind_speed = anemometer_reading.wind_speed;
-    pluviometer_reading = pluviometer->read();
-    current_packet->rain_gauge = pluviometer_reading.collected_rain_mm;
-    bmp_reading = bmp_sensor->read();
-    current_packet->bmp_temp = bmp_reading.temperature;
-    current_packet->bmp_alt = bmp_reading.altitude;
-    current_packet->bmp_press = bmp_reading.pressure;
-    power_info = power_sensor->read();
-    current_packet->voltage = power_info.voltage;
-    current_packet->current = power_info.current;
-    current_packet->power = power_info.power;
 }
 
 void IRAM_ATTR turn_off_display() {
@@ -386,8 +402,8 @@ void data_loop(void *pvParameters) {
             // pretty_print_packet(current_packet);
             xSemaphoreGive(global_lock);
         }
-        if (!raw_packet.isEmpty()) {
-            // write_line("aru_0_data.txt", raw_packet);
+        if (!raw_packet.isEmpty() && (millis() - lastSent) > TIME_TO_SLEEP * 60000 ) {
+            write_line("aru_0_data.txt", raw_packet);
             if (lora->send_message(raw_packet)) {
                 lora_error_count = 0;
             } else {
@@ -397,8 +413,10 @@ void data_loop(void *pvParameters) {
                     lora_error_count += 1;
                 }
             };
-            delay(2000);
+            pluviometer->reset_counter();
+            lastSent = millis();
         }
+        delay(1000);
     }
 }
 void setup(){
@@ -416,7 +434,7 @@ void setup(){
         display->display_message(error.what());
         esp_restart();
     }
-    // setup_sdcard();
+    setup_sdcard();
     // pinMode(PRG_PIN, INPUT_PULLUP);
     // attachInterrupt(digitalPinToInterrupt(PRG_PIN), run_display, FALLING);
     // setup_webserver();
@@ -455,8 +473,7 @@ void loop() {
                     + " P: " + String(current_packet->bmp_press)
                     + "\nV: " + String(current_packet->voltage)
                     + " A: " + String(current_packet->current)
-                    + "\nAD:" + String(adc_voltage, 4) + " D: " + current_packet->wind_dir + " S:" + current_packet->wind_speed
-                    + "\nAlt: " + String(current_packet->bmp_alt) + " m"
+                    + "\nR: " + String(current_packet->rain_gauge, 1) + " mm " + "D: " + current_packet->wind_dir 
                 );
                 // timerAlarmWrite(timer, 5000000, true);
                 // timerAlarmEnable(timer);

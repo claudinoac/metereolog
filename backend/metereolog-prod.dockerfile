@@ -1,4 +1,4 @@
-FROM python:3.10-slim-bullseye as build
+FROM python:3.11-slim as build
 
 ARG TARGETARCH
 ARG POETRY_VERSION=1.7.1

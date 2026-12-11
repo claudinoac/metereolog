@@ -180,7 +180,7 @@ spec:
     spec:
       containers:
       - name: ui
-        image: claudinoac/metereolog-ui:latest
+        image: claudinoac/metereolog-ui:v1
         imagePullPolicy: Always
         ports:
         - containerPort: 8010
@@ -239,6 +239,7 @@ spec:
         - name: metereolog-ui
           port: 8010
   tls:
-    secretName: metereolog-tls
+    secretName: metereolog-tls-secret
+
 ---
 

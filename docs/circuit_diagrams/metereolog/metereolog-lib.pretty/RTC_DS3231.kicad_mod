@@ -1,0 +1,126 @@
+(footprint "RTC_DS3231"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 8 8.6 180)
+		(layer "F.SilkS")
+		(uuid "f5892dea-7a64-4b19-8c76-bd1a17c64678")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "RTC_DS3231"
+		(at 7.5 2.1 180)
+		(layer "F.Fab")
+		(uuid "4d8b7881-217e-45b5-8e61-ad3afcbb5d9f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f6cfff58-d5b2-4ea3-bb86-9b4b873d564f")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9dc23010-3c07-47a8-a570-47d1576ea195")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start 0 0)
+		(end 13.7 13.6)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "10849fd7-ddf8-4f93-8dc6-4a4a2c05756e")
+	)
+	(fp_circle
+		(center 7.5 8.1)
+		(end 7.5 3.6)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "4247402b-492d-4eee-bda6-a15ed2a1b124")
+	)
+	(pad "1" thru_hole rect
+		(at 1 2.44 180)
+		(size 1.6 1.6)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "ac2f335b-dcf4-436a-a27e-1c3a5e63a422")
+	)
+	(pad "2" thru_hole rect
+		(at 1 4.98 180)
+		(size 1.6 1.6)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "2c0d0639-9e30-485d-a3df-70119bee55ab")
+	)
+	(pad "3" thru_hole rect
+		(at 1 7.52 180)
+		(size 1.6 1.6)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "2acdae38-f654-4315-b499-3ef5c917bf74")
+	)
+	(pad "4" thru_hole rect
+		(at 1 10.06 180)
+		(size 1.6 1.6)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "1a0e1bec-060a-40bd-8a84-e6c868c2e09e")
+	)
+	(pad "5" thru_hole rect
+		(at 1 12.6 180)
+		(size 1.6 1.6)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "69aa2eee-7455-4c11-b6e1-13b8f9d48add")
+	)
+	(embedded_fonts no)
+	(model "Socket_Strips.3dshapes/Socket_Strip_Straight_1x04_Pitch2.54mm.wrl"
+		(offset
+			(xyz 38.09999943 -11.42999983 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 90)
+		)
+	)
+)

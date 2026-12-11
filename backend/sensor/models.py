@@ -1,9 +1,10 @@
-from django.db import models
-from django.contrib.postgres.fields import HStoreField
 from uuid import uuid4
-from device.models import Device
+
+from django.contrib.postgres.fields import HStoreField
+from django.db import models
 from timescale.db.models.managers import TimescaleManager
 
+from device.models import Device
 
 
 class Sensor(models.Model):
