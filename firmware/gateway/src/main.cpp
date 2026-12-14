@@ -284,6 +284,12 @@ void loop() {
     // String packet = lora->get_packet();
     // Serial.println(packet);
     Packet packet;
+    while(!lora->packet_received) {
+        if(mqtt_client != NULL) {
+            mqtt_client->loop();
+        }
+        delay(30);
+    }
     String raw_packet = lora->get_packet();
     // Serial.println(raw_packet);
     if (raw_packet.length() > 0) {
